@@ -57,11 +57,10 @@ yarn run dev
     <img src="https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=Next.js&logoColor=white"/>
     <img src="https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=React&logoColor=white"/>
     <img src="https://img.shields.io/badge/Typescript-3178C6?style=flat-square&logo=Typescript&logoColor=white"/>
-    <img src="https://img.shields.io/badge/React--Query-f04f3d?style=flat-square&logo=ReactQuery&logoColor=white"/>
     <img src="https://img.shields.io/badge/Context--API-61DAFB?style=flat-square&logo=React&logoColor=white"/>
     <img src="https://img.shields.io/badge/Tailwindcss-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white"/>
     <img src="https://img.shields.io/badge/Shadcn/ui-000000?style=flat-square&logo=shadcnui&logoColor=white"/>
-    <img src="https://img.shields.io/badge/Firebase-FFCA28?style=flat-square&logo=Firebase&logoColor=white"/>
+    <img src="https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=Supabase&logoColor=white"/>
     <img src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white"/>
 </div>
 
@@ -74,8 +73,8 @@ yarn run dev
 | 사용 기술       | 설명                                                                                                                                                   |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Next.js         | 라우팅, 이미지 최적화 등의 작업을 프레임워크가 제공하는 기능으로 해결하여 개발 시간 단축. SSR과 CSR을 각각 사용처에 맞게 적용.                         |
-| Firebase        | 사용자 인증, 데이터베이스, 파일 저장소를 백엔드 코드 없이 빠르게 구현                                                                                  |
-| React-Query     | 데이터 요청 관련 코드 단축, 에러 및 로딩 처리 간소화, 캐싱을 이용한 리소스 절약                                                                        |
+| Supabase        | 사용자 인증, Postgres 데이터베이스, 파일 저장소, 실시간 구독을 백엔드 코드 없이 구현. SQL과 RLS 정책으로 데이터 구조와 권한을 명확하게 관리 (초기 버전은 Firebase로 개발 후 이전) |
+| Context API     | 로그인 상태를 AuthProvider로 앱 전체에 공유하여 페이지마다 인증 상태를 따로 확인하지 않도록 함                                                         |
 | TypeScript      | 타입 에러 방지, 변수와 객체의 형태, 구성을 자동 완성으로 쉽게 파악                                                                                     |
 | TailwindCSS     | Next.js 개발 환경 세팅 중에 바로 적용 가능, 색상 선택 등에 소비하는 시간을 절약하고 일관적인 CSS 형식 적용                                             |
 | Shadcn/ui       | TailwindCSS로 디자인되어 있어 바로 사용 가능, 라이브러리 모듈을 import하지 않고 컴포넌트 코드를 직접 다운받는 형식이어서 의존성이 덜하고 수정이 용이함 |
