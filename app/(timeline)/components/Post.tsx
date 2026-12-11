@@ -2,35 +2,26 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { deleteDoc, doc } from "firebase/firestore";
-import { ref, deleteObject } from "firebase/storage";
-import { auth, storage, db } from "../../firebase";
 import { Button } from "@/components/ui/button";
 import { Trash, Pencil, X } from "lucide-react";
-import { IPost } from "./Timeline";
+import { deletePost, IPost } from "@/lib/posts";
+import { useAuth } from "../../components/AuthProvider";
 import EditPostForm from "./EditPostForm";
-// import now from "./time";
 
-export default function Post({ username, photo, post, userId, id }: IPost) {
-  const user = auth.currentUser;
+export default function Post({ id, username, photo, post, user_id }: IPost) {
+  const { user } = useAuth();
+  const isMine = user?.id === user_id;
   const [isEditing, setIsEditing] = useState(false);
 
   const onDelete = async () => {
-    const ok = confirm("정말 포스팅을 삭제하시겠습니까?");
+    if (!isMine || !confirm("정말 포스팅을 삭제하시겠습니까?")) return;
 
-    if (!ok || user?.uid !== userId) return; // 로그인, 작성자 id 다르면 바로 종료
     try {
-      await deleteDoc(doc(db, "posts", id));
-      if (photo) {
-        // 트윗에 사진이 있다면
-        const photoRef = ref(storage, `posts/${user.uid}/${id}`); // 경로로 사진 파일 참조
-        console.log(photoRef);
-        await deleteObject(photoRef); // 참조된 사진 삭제
-      }
+      await deletePost({ id, userId: user_id, hasPhoto: !!photo });
+      // 목록에서 사라지는 건 usePosts의 실시간 구독이 처리한다.
     } catch (e) {
-      console.log(e);
-    } finally {
-      //
+      console.error(e);
+      alert("게시글 삭제에 실패했습니다.");
     }
   };
   const onEdit = () => setIsEditing((prev) => !prev);
@@ -46,7 +37,7 @@ export default function Post({ username, photo, post, userId, id }: IPost) {
             <h3 className="text-lg font-semibold">{username}</h3>
             {/* <span className="text-sm text-gray-500">작성시간</span> */}
           </div>
-          {user?.uid === userId ? (
+          {isMine ? (
             <div>
               <Button variant="ghost" size="smicon" onClick={onDelete}>
                 <Trash className="w-5 h-5 text-red-600" />
@@ -64,9 +55,9 @@ export default function Post({ username, photo, post, userId, id }: IPost) {
         <div className="flex flex-col w-full">
           {isEditing ? (
             <EditPostForm
-              post={post}
-              photo={photo}
               id={id}
+              userId={user_id}
+              post={post}
               setIsEditing={setIsEditing}
             />
           ) : (
