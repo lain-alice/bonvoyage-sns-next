@@ -1,5 +1,5 @@
 import PostForm from "../components/PostForm";
-import Timeline from "../components/Timeline";
+import PostList from "../components/PostList";
 
 export default function Main() {
   return (
@@ -8,7 +8,7 @@ export default function Main() {
         어서 오세요!
       </h2>
       <PostForm />
-      <Timeline />
+      <PostList emptyText="아직 게시글이 없어요. 첫 여행 이야기를 들려주세요!" />
     </main>
   );
 }

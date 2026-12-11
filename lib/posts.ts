@@ -1,45 +1,56 @@
 import { supabase } from "./supabase";
 import { removeImage, uploadImage } from "./storage";
+import type { IProfile } from "./profile";
 
-// supabase/schema.sql의 posts 테이블과 같은 모양
+// supabase/schema.sql의 posts 테이블 + 작성자 프로필(조인)
 export interface IPost {
   id: string;
   user_id: string;
-  username: string;
   post: string;
   photo: string | null;
   created_at: string;
+  // 작성자 프로필. 탈퇴 등으로 프로필이 없으면 null
+  profiles: Pick<IProfile, "username" | "avatar_url"> | null;
 }
 
 export const POST_MAX_LENGTH = 800;
-const PAGE_SIZE = 25;
+export const PAGE_SIZE = 25;
 
 // 게시글 이미지 경로: posts 버킷의 {작성자 id}/{게시글 id}
 const photoPath = (userId: string, postId: string) => `${userId}/${postId}`;
 
-// 최신 글 목록. userId를 주면 그 사람의 글만 가져온다.
-export async function fetchPosts(userId?: string): Promise<IPost[]> {
+// posts.user_id → profiles.id 외래 키를 따라 작성자 프로필을 함께 가져온다. (SQL의 JOIN)
+// 외래 키 이름을 적어서 auth.users 쪽 외래 키와 헷갈리지 않게 한다.
+const POST_COLUMNS =
+  "id, user_id, post, photo, created_at, profiles!posts_user_id_profiles_fkey(username, avatar_url)";
+
+// 최신 글부터 limit개. userId를 주면 그 사람의 글만 가져온다.
+export async function fetchPosts({
+  userId,
+  limit = PAGE_SIZE,
+}: {
+  userId?: string;
+  limit?: number;
+} = {}): Promise<IPost[]> {
   let query = supabase
     .from("posts")
-    .select("*")
+    .select(POST_COLUMNS)
     .order("created_at", { ascending: false })
-    .limit(PAGE_SIZE);
+    .limit(limit);
 
   if (userId) query = query.eq("user_id", userId);
 
   const { data, error } = await query;
   if (error) throw error;
-  return data;
+  return data as unknown as IPost[];
 }
 
 export async function createPost({
   userId,
-  username,
   post,
   file,
 }: {
   userId: string;
-  username: string;
   post: string;
   file: File | null;
 }) {
@@ -50,7 +61,7 @@ export async function createPost({
 
   const { error } = await supabase
     .from("posts")
-    .insert({ id, user_id: userId, username, post, photo });
+    .insert({ id, user_id: userId, post, photo });
 
   if (error) {
     // 글 저장에 실패하면 먼저 올린 이미지가 고아 파일로 남지 않게 지운다.

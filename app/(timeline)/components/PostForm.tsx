@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { createPost, POST_MAX_LENGTH } from "@/lib/posts";
-import { getUsername, useAuth } from "../../components/AuthProvider";
+import { useAuth } from "../../components/AuthProvider";
 import useImageFile from "../../hooks/useImageFile";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -31,7 +31,6 @@ export default function PostForm() {
     try {
       await createPost({
         userId: user.id,
-        username: getUsername(user),
         post: text,
         file,
       });
