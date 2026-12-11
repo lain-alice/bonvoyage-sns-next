@@ -51,6 +51,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // user 객체는 토큰이 갱신될 때마다 새로 만들어지므로, id가 바뀔 때만 프로필을 다시 불러온다.
   const userId = user?.id;
 
+  // 로그인한 사용자가 바뀌면 프로필을 불러온다.
+  useEffect(() => {
+    if (!userId) return;
+
+    let ignore = false; // 그사이 다른 계정으로 바뀌었다면 늦게 온 응답은 버린다.
+    fetchProfile(userId)
+      .then((data) => {
+        if (!ignore) setProfile(data);
+      })
+      .catch(console.error);
+
+    return () => {
+      ignore = true;
+    };
+  }, [userId]);
+
   const refreshProfile = useCallback(async () => {
     if (!userId) return;
     try {
@@ -59,10 +75,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       console.error(e);
     }
   }, [userId]);
-
-  useEffect(() => {
-    refreshProfile();
-  }, [refreshProfile]);
 
   return (
     <AuthContext.Provider
