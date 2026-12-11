@@ -13,6 +13,8 @@ export default function LogOutButton() {
       size="icon"
       className="text-red-700"
       onClick={logOut}
+      aria-label="로그아웃"
+      title="로그아웃"
     >
       <LogOut />
     </Button>

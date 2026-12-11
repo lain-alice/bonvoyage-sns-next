@@ -1,25 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import {
-  DEFAULT_USERNAME,
-  updateAvatar,
-  updateUsername,
-  USERNAME_MAX_LENGTH,
-} from "@/lib/profile";
+import { DEFAULT_USERNAME, updateAvatar, updateUsername } from "@/lib/profile";
 import { MAX_IMAGE_SIZE } from "@/lib/storage";
 import { useAuth } from "@/app/components/AuthProvider";
 import Avatar from "@/app/components/Avatar";
 import PostList from "../components/PostList";
-import { Input } from "@/components/ui/input";
+import ProfileNameForm from "../components/ProfileNameForm";
 import { Button } from "@/components/ui/button";
-import { Pencil, X, Check } from "lucide-react";
+import { Pencil } from "lucide-react";
 
 export default function Profile() {
   // AuthGuard 안에 있으므로 여기서는 항상 로그인된 상태
   const { user, profile, refreshProfile } = useAuth();
 
-  const [name, setName] = useState("");
   const [nameEditing, setNameEditing] = useState(false);
   const [uploading, setUploading] = useState(false);
 
@@ -47,23 +41,10 @@ export default function Profile() {
     }
   };
 
-  const startNameEdit = () => {
-    setName(profile?.username ?? "");
-    setNameEditing(true);
-  };
-
-  const editName = async () => {
-    const trimmed = name.trim();
-    if (!trimmed || trimmed.length > USERNAME_MAX_LENGTH) return;
-
-    try {
-      await updateUsername(user.id, trimmed);
-      await refreshProfile();
-      setNameEditing(false);
-    } catch (err) {
-      console.error(err);
-      alert("닉네임 변경에 실패했습니다.");
-    }
+  const saveName = async (username: string) => {
+    await updateUsername(user.id, username);
+    await refreshProfile();
+    setNameEditing(false);
   };
 
   return (
@@ -75,7 +56,9 @@ export default function Profile() {
           title="프로필 사진 변경"
         >
           <Avatar src={profile?.avatar_url} size={96} />
+          <span className="sr-only">프로필 사진 변경</span>
         </label>
+        {/* label은 input 의미 알려주는 용도, onChange는 input에 줘야 함 */}
         <input
           onChange={onProfilePicChange}
           id="profilePic"
@@ -83,50 +66,27 @@ export default function Profile() {
           accept="image/*"
           className="hidden"
         />
-        {/* label은 input 의미 알려주는 용도, onChange는 input에 줘야 함 */}
-        <div className="flex">
-          {nameEditing ? (
-            <div className="flex gap-1">
-              <Input
-                value={name}
-                placeholder="Edit Name"
-                type="text"
-                maxLength={USERNAME_MAX_LENGTH}
-                onChange={(e) => setName(e.target.value)}
-              />
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={editName}
-                aria-label="닉네임 저장"
-              >
-                <Check className="w-4 h-4" />
-              </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => setNameEditing(false)}
-                aria-label="닉네임 수정 취소"
-              >
-                <X className="w-4 h-4 text-red-700" />
-              </Button>
-            </div>
-          ) : (
-            <>
-              <span className="pl-3 text-xl text-sky-800 font-bold">
-                {profile?.username ?? DEFAULT_USERNAME}
-              </span>
-              <Button
-                variant="ghost"
-                size="xsicon"
-                onClick={startNameEdit}
-                aria-label="닉네임 수정"
-              >
-                <Pencil className="w-3 h-3 text-gray-500" />
-              </Button>
-            </>
-          )}
-        </div>
+        {nameEditing ? (
+          <ProfileNameForm
+            defaultValue={profile?.username ?? ""}
+            onSave={saveName}
+            onCancel={() => setNameEditing(false)}
+          />
+        ) : (
+          <div className="flex items-center">
+            <span className="pl-3 text-xl text-sky-800 font-bold">
+              {profile?.username ?? DEFAULT_USERNAME}
+            </span>
+            <Button
+              variant="ghost"
+              size="xsicon"
+              onClick={() => setNameEditing(true)}
+              aria-label="닉네임 수정"
+            >
+              <Pencil className="w-3 h-3 text-gray-500" />
+            </Button>
+          </div>
+        )}
       </div>
       <PostList userId={user.id} emptyText="아직 작성한 게시글이 없어요." />
     </main>

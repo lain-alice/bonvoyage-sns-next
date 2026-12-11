@@ -1,49 +1,98 @@
-import React from "react";
+"use client";
+
+import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-interface Field {
+interface Field<T extends FieldValues> {
+  name: Path<T>;
   label: string;
-  type: string;
-  value: string;
-  name: string;
-  onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  required?: boolean;
+  type: "email" | "password" | "text";
+  // 브라우저 자동완성/비밀번호 관리자가 알맞은 값을 채우도록 알려준다.
+  autoComplete: string;
 }
 
-interface FormProps {
-  fields: Field[];
-  onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
-  warningText?: string;
+interface AuthFormProps<T extends FieldValues> {
+  title: string;
+  form: UseFormReturn<T>;
+  fields: Field<T>[];
+  onSubmit: (values: T) => Promise<void>;
   buttonText: string;
+  // 에러가 아닌 안내 문구 (예: 인증 메일 발송)
+  notice?: string;
 }
 
-const AuthForm: React.FC<FormProps> = ({
+// 로그인/회원가입이 함께 쓰는 폼 레이아웃.
+// 입력값 관리와 검증은 react-hook-form + zod(lib/schemas.ts)가 맡는다.
+export default function AuthForm<T extends FieldValues>({
+  title,
+  form,
   fields,
   onSubmit,
-  warningText,
   buttonText,
-}) => (
-  <form onSubmit={onSubmit}>
-    {fields.map((field, index) => (
-      <div key={index}>
-        <label>{field.label} </label>
-        <Input
-          type={field.type}
-          value={field.value}
-          name={field.name}
-          onChange={field.onChange}
-          required={field.required}
-        />
-      </div>
-    ))}
-    <div className="flex flex-col items-center justify-center min-h-20 ">
-      <div className="text-red-600 my-2">{warningText}</div>
-      <Button className="w-full bg-sky-600" type="submit">
-        {buttonText}
-      </Button>
-    </div>
-  </form>
-);
+  notice,
+}: AuthFormProps<T>) {
+  const { isSubmitting, errors } = form.formState;
 
-export default AuthForm;
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center px-4 md:p-24">
+      <h2 className="font-bold text-2xl text-sky-800 mb-[30px]">{title}</h2>
+      <Form {...form}>
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="w-full max-w-sm space-y-4"
+          noValidate // 브라우저 기본 검사 말고 zod 메시지를 보여준다
+        >
+          {fields.map((field) => (
+            <FormField
+              key={field.name}
+              control={form.control}
+              name={field.name}
+              render={({ field: input }) => (
+                <FormItem>
+                  <FormLabel>{field.label}</FormLabel>
+                  <FormControl>
+                    <Input
+                      type={field.type}
+                      autoComplete={field.autoComplete}
+                      {...input}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          ))}
+          <div className="flex flex-col items-center justify-center min-h-20">
+            {/* 서버(Supabase)에서 온 에러는 root 에러로 보여준다 */}
+            {errors.root && (
+              <p role="alert" className="text-red-600 my-2">
+                {errors.root.message}
+              </p>
+            )}
+            {notice && (
+              <p role="status" className="text-sky-700 my-2 text-center">
+                {notice}
+              </p>
+            )}
+            <Button
+              className="w-full bg-sky-600"
+              type="submit"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "처리 중..." : buttonText}
+            </Button>
+          </div>
+        </form>
+      </Form>
+    </div>
+  );
+}
