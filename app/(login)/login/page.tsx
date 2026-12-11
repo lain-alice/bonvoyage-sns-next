@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { signInWithEmailAndPassword, onAuthStateChanged } from "firebase/auth";
-import { FirebaseError } from "firebase/app";
-import { auth } from "../../firebase";
+import { supabase } from "@/lib/supabase";
+import { getAuthErrorMessage } from "@/lib/authErrors";
 import AuthForm from "../components/AuthForm";
 
 export default function LogIn() {
@@ -12,12 +11,6 @@ export default function LogIn() {
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [warningText, setWarningText] = useState<string>("");
-
-  useEffect(() => {
-    onAuthStateChanged(auth, (user) => {
-      console.log("user", user);
-    });
-  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const {
@@ -34,36 +27,18 @@ export default function LogIn() {
     e.preventDefault();
     setWarningText(""); // 버튼 2번 클릭하면 에러메시지 초기화
 
-    try {
-      const userCredential = await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-      console.log("user with signIn", userCredential.user);
-      router.push("/main");
-    } catch (err) {
-      if (err instanceof FirebaseError) {
-        switch (err.code) {
-          // case "auth/user-not-found":
-          case "auth/wrong-password":
-            setWarningText("이메일 혹은 비밀번호가 일치하지 않습니다.");
-            return;
-          case "auth/network-request-failed":
-            setWarningText("네트워크 연결에 실패했습니다.");
-            return;
-          case "auth/invalid-email":
-            setWarningText("이메일 형식이 잘못되었습니다.");
-            return;
-          case "auth/internal-error":
-            setWarningText("잘못된 요청입니다.");
-            return;
-          default:
-            setWarningText("로그인에 실패했습니다.");
-            return;
-        }
-      }
+    // Supabase는 에러를 throw하지 않고 { data, error } 형태로 돌려준다.
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (error) {
+      setWarningText(getAuthErrorMessage(error, "로그인에 실패했습니다."));
+      return;
     }
+
+    router.push("/main");
   };
 
   const fields = [
