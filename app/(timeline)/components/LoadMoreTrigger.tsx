@@ -30,7 +30,7 @@ export default function LoadMoreTrigger({
   }, [onVisible]);
 
   return (
-    <div ref={ref} className="py-4 text-center text-sm text-gray-400">
+    <div ref={ref} className="py-4 text-center text-sm text-muted-foreground">
       더 불러오는 중...
     </div>
   );

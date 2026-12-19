@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import LogOutButton from "./LogOutButton";
+import { usePathname } from "next/navigation";
 import { ArrowLeft, Home, UserRound } from "lucide-react";
+import { cn } from "@/lib/utils";
+import LogOutButton from "./LogOutButton";
 
 const links = [
   { href: "/", label: "첫 화면", Icon: ArrowLeft },
@@ -9,29 +12,47 @@ const links = [
   { href: "/profile", label: "내 프로필", Icon: UserRound },
 ];
 
+const itemClass =
+  "flex h-14 w-full items-center justify-center gap-3 font-semibold text-muted-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:h-12 md:justify-start md:px-5";
+
+// 휴대폰에서는 아래쪽에 아이콘만, PC에서는 왼쪽에 아이콘과 글자를 보여준다.
 export default function Nav() {
+  const pathname = usePathname();
+
   return (
-    <nav className="flex fixed bottom-0 md:top-0 w-full md:w-[12%] h-12 md:h-full md:flex-col justify-start items-center border-solid border-t-2 md:border-t-0 md:border-r-2 border-gray-200 bg-white px-1 md:pt-16 md:gap-5">
-      <Link href="/main">
-        <h1 className="hidden md:block lg:text-lg font-bold text-teal-500">
-          Bon Voyage!
-        </h1>
+    <nav className="fixed bottom-0 z-10 w-full border-t bg-background md:top-0 md:w-52 md:border-r md:border-t-0">
+      <Link
+        href="/main"
+        className="hidden px-5 pb-6 pt-7 font-brand text-2xl font-bold tracking-tighter text-primary md:block"
+      >
+        Bon Voyage!
       </Link>
 
-      <ul className="flex w-full flex-row md:flex-col justify-around md:justify-start items-center md:gap-5">
-        {links.map(({ href, label, Icon }) => (
-          <li key={href}>
-            {/* <a> 안에 <button>을 넣으면 안 되므로(대화형 요소 중첩),
-                asChild로 Button 스타일만 Link(<a>)에 입힌다. */}
-            <Button asChild variant="ghost" size="icon">
-              <Link href={href} aria-label={label} title={label}>
-                <Icon />
+      <ul className="flex divide-x md:flex-col md:divide-x-0 md:divide-y md:border-y">
+        {links.map(({ href, label, Icon }) => {
+          const isCurrent = pathname === href;
+
+          return (
+            <li key={href} className="flex-1">
+              <Link
+                href={href}
+                title={label}
+                aria-current={isCurrent ? "page" : undefined}
+                className={cn(
+                  itemClass,
+                  isCurrent &&
+                    "bg-primary text-primary-foreground hover:bg-primary"
+                )}
+              >
+                <Icon className="h-5 w-5" aria-hidden />
+                {/* 휴대폰에서는 안 보이지만 스크린 리더는 읽는다 */}
+                <span className="sr-only md:not-sr-only">{label}</span>
               </Link>
-            </Button>
-          </li>
-        ))}
-        <li>
-          <LogOutButton />
+            </li>
+          );
+        })}
+        <li className="flex-1">
+          <LogOutButton className={itemClass} />
         </li>
       </ul>
     </nav>

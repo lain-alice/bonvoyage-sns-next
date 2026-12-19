@@ -28,6 +28,17 @@ export function formatRelativeTime(iso: string, now: number = Date.now()) {
   return fullDate.format(date);
 }
 
+// 글 옆에 크게 보여줄 날짜. { monthDay: "12.20", year: "2026" }
+export function formatDateParts(iso: string) {
+  const date = new Date(iso);
+  const pad = (value: number) => String(value).padStart(2, "0");
+
+  return {
+    monthDay: `${pad(date.getMonth() + 1)}.${pad(date.getDate())}`,
+    year: String(date.getFullYear()),
+  };
+}
+
 // 마우스를 올렸을 때 보여줄 정확한 시각
 export function formatFullDateTime(iso: string) {
   return fullDateTime.format(new Date(iso));

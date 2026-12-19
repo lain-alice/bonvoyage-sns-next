@@ -16,7 +16,7 @@ export default function Avatar({ src, size, className }: AvatarProps) {
         strokeWidth={1}
         width={size}
         height={size}
-        className={cn("shrink-0 text-gray-400", className)}
+        className={cn("shrink-0 text-muted-foreground", className)}
         aria-hidden
       />
     );

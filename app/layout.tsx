@@ -1,15 +1,10 @@
 import type { Metadata } from "next";
-// import { Inter, Noto_Sans_KR } from "next/font/google";
+import { Lexend } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "./components/AuthProvider";
 
-// const inter = Inter({ subsets: ["latin"] });
-
-// const notoSansKr = Noto_Sans_KR({
-//   subsets: ["latin"],
-//   weight: ["100", "400", "700", "900"],
-// });
+const lexend = Lexend({ subsets: ["latin"], variable: "--font-lexend" });
 
 const pretendard = localFont({
   src: [
@@ -65,7 +60,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
-      <body className={pretendard.className}>
+      <body
+        className={`${pretendard.variable} ${lexend.variable} font-sans`}
+      >
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

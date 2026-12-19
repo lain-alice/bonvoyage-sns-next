@@ -19,7 +19,7 @@ export default function EditPostForm({
   return (
     <PostEditor
       defaultValue={post}
-      submitText="Edit"
+      submitText="수정하기"
       onSubmit={async (text, file) => {
         await updatePost({ id, userId, post: text, file });
         setIsEditing(false);

@@ -15,17 +15,17 @@ export default function PostList({ userId, emptyText }: PostListProps) {
   const { posts, loading, error, hasMore, loadMore } = usePosts(userId);
 
   if (loading) {
-    return <p className="text-gray-500">게시글을 불러오는 중...</p>;
+    return <p className="py-8 text-muted-foreground">게시글을 불러오는 중...</p>;
   }
   if (error && posts.length === 0) {
-    return <p className="text-red-600">게시글을 불러오지 못했습니다.</p>;
+    return <p className="py-8 text-destructive">게시글을 불러오지 못했습니다.</p>;
   }
   if (posts.length === 0) {
-    return <p className="text-gray-500">{emptyText}</p>;
+    return <p className="py-8 text-muted-foreground">{emptyText}</p>;
   }
 
   return (
-    <div className="flex flex-col gap-2 w-full">
+    <div className="divide-y">
       {posts.map((post) => (
         <Post key={post.id} {...post} />
       ))}

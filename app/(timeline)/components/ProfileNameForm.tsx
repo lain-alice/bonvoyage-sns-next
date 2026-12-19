@@ -79,7 +79,7 @@ export default function ProfileNameForm({
                   onClick={onCancel}
                   aria-label="닉네임 수정 취소"
                 >
-                  <X className="w-4 h-4 text-red-700" />
+                  <X className="w-4 h-4 text-destructive" />
                 </Button>
               </div>
               <FormMessage />

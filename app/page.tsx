@@ -1,28 +1,23 @@
 import HomeButton from "./components/HomeButton";
+import SkyLines from "./components/SkyLines";
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-between p-10 md:p-24 bg-gradient-to-r from-[#29323c] to-[#485563] text-white">
-      <div className="z-10 w-full max-w-5xl items-center justify-between text-sm lg:flex">
-        {/* <p>여행 후기 SNS</p>
-        <p>Bon Voyage!</p> */}
-      </div>
-
-      <div className="flex flex-col place-items-center h-auto w-full">
-        <h1 className="font-extrabold text-3xl md:text-5xl text-sky-300 mb-[60px]">
+    <main className="sky relative flex min-h-screen flex-col overflow-hidden px-7 md:px-20">
+      <SkyLines />
+      <div className="relative my-auto max-w-2xl py-16 text-white">
+        <h1 className="font-brand text-6xl font-bold leading-none tracking-tighter md:text-8xl">
           Bon Voyage!
         </h1>
-        <p className="font-light text-lg text-center whitespace-pre-wrap mb-[30px]">
+        <hr className="mb-5 mt-7 border-t-2 border-white" />
+        <p className="mb-8 break-keep font-semibold md:text-xl">
           스쳐 지나는 여행의 순간을 모아
           <br />
           설렘을 되새기고 즐거움을 함께 나눠요
         </p>
         <HomeButton />
       </div>
-
-      <div>
-        <p>Created by lain-alice. 2024</p>
-      </div>
+      <p className="relative pb-6 text-sm">Created by lain-alice. 2024</p>
     </main>
   );
 }

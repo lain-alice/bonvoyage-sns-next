@@ -10,11 +10,11 @@ export default function PostForm() {
 
   return (
     <PostEditor
-      label="Post"
+      label="새 글"
       placeholder="여행의 추억을 들려주세요."
-      submitText="Post"
+      submitText="올리기"
       resetOnSuccess
-      className="mb-7"
+      className="border-b-2 border-primary py-5"
       onSubmit={(post, file) => createPost({ userId: user.id, post, file })}
     />
   );

@@ -6,7 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Trash, Pencil, X } from "lucide-react";
 import { deletePost, IPost } from "@/lib/posts";
 import { DEFAULT_USERNAME } from "@/lib/profile";
-import { formatFullDateTime, formatRelativeTime } from "@/lib/time";
+import {
+  formatDateParts,
+  formatFullDateTime,
+  formatRelativeTime,
+} from "@/lib/time";
 import { useAuth } from "../../components/AuthProvider";
 import Avatar from "../../components/Avatar";
 import EditPostForm from "./EditPostForm";
@@ -22,6 +26,7 @@ export default function Post({
   const { user } = useAuth();
   const isMine = user?.id === user_id;
   const [isEditing, setIsEditing] = useState(false);
+  const { monthDay, year } = formatDateParts(created_at);
 
   const onDelete = async () => {
     if (!isMine || !confirm("정말 포스팅을 삭제하시겠습니까?")) return;
@@ -44,48 +49,59 @@ export default function Post({
   const onEdit = () => setIsEditing((prev) => !prev);
 
   return (
-    <article className="flex gap-3 w-full min-h-28 bg-white rounded mb-3 p-3">
-      <Avatar src={profiles?.avatar_url} size={40} />
-      <div className="w-full min-w-0">
-        <div className="flex justify-between items-start">
-          <div className="flex flex-wrap items-baseline gap-x-2">
-            <h3 className="text-lg font-semibold">
+    <article className="py-6 md:grid md:grid-cols-[5.5rem_1fr]">
+      {/* 같은 날짜를 아래 <time>에서도 알려주므로 스크린 리더에는 숨긴다 */}
+      <p
+        className="mb-3 flex items-baseline gap-2 font-brand font-semibold md:block"
+        aria-hidden
+      >
+        <span className="text-xl tracking-tight text-primary md:block md:text-2xl">
+          {monthDay}
+        </span>
+        <span className="text-sm text-muted-foreground">{year}</span>
+      </p>
+      <div className="min-w-0 md:border-l md:pl-6">
+        <div className="flex items-center gap-3">
+          <Avatar src={profiles?.avatar_url} size={42} />
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate font-bold">
               {profiles?.username ?? DEFAULT_USERNAME}
-            </h3>
+            </h2>
             <time
               dateTime={created_at}
               title={formatFullDateTime(created_at)}
-              className="text-sm text-gray-500"
+              className="block text-sm text-muted-foreground"
             >
               {formatRelativeTime(created_at)}
             </time>
           </div>
           {isMine ? (
-            <div className="flex shrink-0">
+            <div className="flex shrink-0 text-muted-foreground">
               <Button
                 variant="ghost"
-                size="smicon"
-                onClick={onDelete}
-                aria-label="게시글 삭제"
-              >
-                <Trash className="w-5 h-5 text-red-600" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="smicon"
+                size="icon"
                 onClick={onEdit}
                 aria-label={isEditing ? "수정 취소" : "게시글 수정"}
               >
                 {isEditing ? (
-                  <X className="w-5 h-5" />
+                  <X className="h-5 w-5" />
                 ) : (
-                  <Pencil className="w-5 h-5" />
+                  <Pencil className="h-5 w-5" />
                 )}
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="hover:text-destructive"
+                onClick={onDelete}
+                aria-label="게시글 삭제"
+              >
+                <Trash className="h-5 w-5" />
               </Button>
             </div>
           ) : null}
         </div>
-        <div className="flex flex-col w-full gap-2">
+        <div className="mt-3 flex flex-col gap-3">
           {isEditing ? (
             <EditPostForm
               id={id}
@@ -103,8 +119,8 @@ export default function Post({
               alt="게시글 이미지"
               width="0"
               height="0"
-              sizes="(min-width: 768px) 600px, 100vw"
-              className="w-full h-auto rounded-lg"
+              sizes="(min-width: 768px) 700px, 100vw"
+              className="h-auto w-full rounded-md"
             />
           ) : null}
         </div>

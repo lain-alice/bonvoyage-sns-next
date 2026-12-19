@@ -56,6 +56,8 @@ const config = {
       },
       fontFamily: {
         sans: ["var(--font-pretendard)"],
+        // 로고와 날짜에만 쓰는 영문/숫자 글꼴
+        brand: ["var(--font-lexend)", "var(--font-pretendard)", "sans-serif"],
       },
       borderRadius: {
         lg: "var(--radius)",

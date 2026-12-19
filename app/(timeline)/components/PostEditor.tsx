@@ -20,6 +20,7 @@ import { ImageUp, ImagePlus } from "lucide-react";
 
 interface PostEditorProps {
   defaultValue?: string;
+  // 화면에는 보이지 않고 스크린 리더만 읽는 이름
   label?: string;
   placeholder?: string;
   submitText: string;
@@ -75,12 +76,10 @@ export default function PostEditor({
           name="post"
           render={({ field }) => (
             <FormItem>
-              {label && (
-                <FormLabel className="text-xl font-medium">{label}</FormLabel>
-              )}
+              {label && <FormLabel className="sr-only">{label}</FormLabel>}
               <FormControl>
                 <Textarea
-                  rows={5}
+                  rows={3}
                   maxLength={POST_MAX_LENGTH}
                   placeholder={placeholder}
                   {...field}
@@ -91,17 +90,17 @@ export default function PostEditor({
           )}
         />
         {form.formState.errors.root && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-destructive">
             {form.formState.errors.root.message}
           </p>
         )}
         <div className="flex justify-between items-center">
           <label
-            className="cursor-pointer"
+            className="flex h-11 w-11 cursor-pointer items-center text-primary"
             htmlFor={fileInputId}
             title={file ? `선택한 이미지: ${file.name}` : "이미지 추가"}
           >
-            {file ? <ImagePlus className="text-emerald-400" /> : <ImageUp />}
+            {file ? <ImagePlus /> : <ImageUp />}
             <span className="sr-only">이미지 추가</span>
           </label>
           {/* 기본 파일 input은 꾸미기 어려워서 숨기고 위의 label을 꾸민다 */}

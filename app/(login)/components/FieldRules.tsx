@@ -10,7 +10,7 @@ interface FieldRulesProps {
   value: string;
 }
 
-// 입력칸 아래에 조건을 보여주고, 입력하는 동안 충족한 조건을 초록색 체크로 바꾼다.
+// 입력칸 아래에 조건을 보여주고, 입력하는 동안 충족한 조건을 파란색 체크로 바꾼다.
 export default function FieldRules({ rules, value }: FieldRulesProps) {
   // FormControl이 이 id를 입력칸의 aria-describedby로 연결해 둔다.
   const { formDescriptionId } = useFormField();
@@ -26,7 +26,7 @@ export default function FieldRules({ rules, value }: FieldRulesProps) {
             key={label}
             className={cn(
               "flex items-center gap-1.5",
-              passed ? "text-green-700" : "text-gray-500"
+              passed ? "font-semibold text-primary" : "text-muted-foreground"
             )}
           >
             <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />

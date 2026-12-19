@@ -50,12 +50,14 @@ export default function AuthForm<T extends FieldValues>({
   const { isSubmitting, errors } = form.formState;
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-4 md:p-24">
-      <h2 className="font-bold text-2xl text-sky-800 mb-[30px]">{title}</h2>
+    <main className="mx-auto w-full max-w-md px-6 py-8 md:self-center md:px-8">
+      <h1 className="mb-6 border-b-2 border-primary pb-3 text-3xl font-extrabold">
+        {title}
+      </h1>
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
-          className="w-full max-w-sm space-y-4"
+          className="space-y-5"
           noValidate // 브라우저 기본 검사 말고 zod 메시지를 보여준다
         >
           {fields.map((field) => (
@@ -92,17 +94,17 @@ export default function AuthForm<T extends FieldValues>({
           <div className="flex flex-col items-center justify-center min-h-20">
             {/* 서버(Supabase)에서 온 에러는 root 에러로 보여준다 */}
             {errors.root && (
-              <p role="alert" className="text-red-600 my-2">
+              <p role="alert" className="my-2 text-destructive">
                 {errors.root.message}
               </p>
             )}
             {notice && (
-              <p role="status" className="text-sky-700 my-2 text-center">
+              <p role="status" className="my-2 text-center text-primary">
                 {notice}
               </p>
             )}
             <Button
-              className="w-full bg-sky-600"
+              className="w-full"
               type="submit"
               disabled={isSubmitting}
             >
@@ -111,6 +113,6 @@ export default function AuthForm<T extends FieldValues>({
           </div>
         </form>
       </Form>
-    </div>
+    </main>
   );
 }

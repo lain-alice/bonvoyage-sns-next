@@ -23,7 +23,7 @@ export default function PasswordInput(
         type="button" // 기본값이 submit이라, 누를 때 폼이 제출되지 않게 한다
         onClick={() => setVisible((prev) => !prev)}
         aria-label={visible ? "비밀번호 숨기기" : "비밀번호 보기"}
-        className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-md text-gray-500 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Icon className="h-4 w-4" aria-hidden />
       </button>

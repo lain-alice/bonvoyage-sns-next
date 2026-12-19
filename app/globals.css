@@ -4,35 +4,36 @@
 
 @layer base {
   :root {
+    /* 흰 바탕 + 하늘 파랑 하나. 화면에서는 bg-primary, text-muted-foreground처럼 이름으로 쓴다. */
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --foreground: 209 68% 15%; /* #0C2740 글자 */
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 209 68% 15%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 209 68% 15%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 207 100% 40%; /* #0070CC 버튼, 강조 */
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 203 91% 95%;
+    --secondary-foreground: 209 68% 15%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 203 91% 95%;
+    --muted-foreground: 207 26% 40%; /* 보조 글자 */
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 203 91% 95%;
+    --accent-foreground: 209 68% 15%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 74% 42%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 203 64% 86%; /* #C4E0F2 구분선 */
+    --input: 207 30% 55%; /* 입력칸 밑줄. 어디가 입력칸인지 보이도록 구분선보다 진하게 */
+    --ring: 207 100% 40%;
 
-    --radius: 0.5rem;
+    --radius: 0.375rem;
   }
 
   .dark {
@@ -67,11 +68,39 @@
 }
 
 @layer base {
+  * {
+    @apply border-border;
+  }
   body {
-    background-image: linear-gradient(to top, #dfe9f3 0%, white 100%);
-    box-sizing: border-box;
+    @apply bg-background text-foreground;
   }
   ::-webkit-scrollbar {
     display: none;
+  }
+}
+
+@layer components {
+  /* 하늘 배경: 구름 이미지(투명) 아래에 그라데이션을 깐다. 휴대폰에서는 세로로 긴 구름을 쓴다. */
+  .sky {
+    background:
+      url("/clouds-tall.webp") center / cover no-repeat,
+      linear-gradient(#0054b4, #007fe6 48%, #00bdea);
+  }
+  /* 화면 위쪽의 낮은 띠. 왼쪽 제목이 구름에 가리지 않게 구름을 오른쪽에 맞춘다. */
+  .sky-band {
+    background:
+      url("/clouds-wide.webp") 66% 8% / 170% auto no-repeat,
+      linear-gradient(#0054b4, #007fe6 48%, #00bdea);
+  }
+
+  @media (min-width: 768px) {
+    .sky {
+      background-image: url("/clouds-wide.webp"),
+        linear-gradient(#0054b4, #007fe6 48%, #00bdea);
+    }
+    .sky-band {
+      background-position: center 12%, center;
+      background-size: cover, auto;
+    }
   }
 }
