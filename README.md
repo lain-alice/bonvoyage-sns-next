@@ -12,6 +12,20 @@
 
 <https://bonvoyage-sns-next.vercel.app/>
 
+#### 실행 방법
+
+Node.js 26과 [Supabase](https://supabase.com) 프로젝트가 필요합니다.
+
+1. Supabase 대시보드의 SQL Editor에서 [`supabase/schema.sql`](supabase/schema.sql) 전체를 실행합니다.
+2. 저장소를 받은 뒤, 프로젝트 폴더에 `.env.local` 파일을 만들고 Supabase 프로젝트의 URL과 publishable key를 넣습니다.
+
+```Shell
+NEXT_PUBLIC_SUPABASE_URL=https://<프로젝트 ID>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable key>
+```
+
+3. 아래 명령어로 설치하고 실행합니다.
+
 `npm`
 
 ```Shell
@@ -29,11 +43,6 @@ cd bonvoyage-sns-next
 yarn install
 yarn run dev
 ```
-
-테스트 계정
-
-> id: admin@gmail.com  
-> password: 1q2w3e4r!
 
 </br>
 
@@ -80,28 +89,85 @@ yarn run dev
 | Shadcn/ui       | TailwindCSS로 디자인되어 있어 바로 사용 가능, 라이브러리 모듈을 import하지 않고 컴포넌트 코드를 직접 다운받는 형식이어서 의존성이 덜하고 수정이 용이함 |
 | react-hook-form | shadcn/ui의 Form 컴포넌트가 react-hook-form 적용을 전제로 하고 있음. 입력값 및 예외를 Form 컴포넌트 단위로 처리 가능                                   |
 | zod             | 예외 처리 관련 코드 간소화, 가독성 상승                                                                                                                |
-| Vercel          | Next.js와 개발사가 같고 공식 문서에서도 Vercel 배포를 권장함, Github Action과 연동되는 CI/CD 환경 구축 과정이 간단함                                   |
+| Vercel          | Next.js와 개발사가 같고 공식 문서에서도 Vercel 배포를 권장함, GitHub 저장소와 연결하면 push할 때마다 자동 배포됨 (GitHub Actions는 린트와 타입 체크 담당) |
 
 </br>
 
 ## 3. 트러블슈팅
 
 <details>
-<summary><b>1. 트러블슈팅(작성중)</b></summary>
-<summary><b>1. 트러블슈팅</b></summary>
+<summary><b>1. 닉네임을 바꿔도 예전 글에는 옛 닉네임이 남는 문제</b></summary>
 <div markdown="1">
 
 #### 문제
 
-- ㅇ
+- 프로필에서 닉네임을 변경해도 이전에 작성한 글에는 변경 전 닉네임이 표시됨
 
 #### 원인
 
-- ㅇ
+- 글을 저장할 때 작성자의 닉네임을 게시글(`posts`)에 함께 복사해 두는 구조였음
+- 같은 값이 여러 곳에 저장되어 있어, 원본을 바꿔도 복사본은 그대로 남음
 
 #### 해결
 
-- ㅇ
+- 닉네임과 프로필 사진을 `profiles` 테이블 한 곳에만 저장하고, `posts`의 `username` 컬럼은 제거
+- `posts.user_id`를 `profiles`의 외래 키로 연결하고, 글을 조회할 때 작성자 정보를 조인
+
+```ts
+profiles!posts_user_id_profiles_fkey(username, avatar_url)
+```
+
+</div>
+</details>
+
+<details>
+<summary><b>2. 코드는 문제없는데 Vercel 배포가 실패하는 문제</b></summary>
+<div markdown="1">
+
+#### 문제
+
+- 로컬 빌드는 성공하지만 Vercel 배포는 실패함
+
+#### 원인
+
+- 처음에는 환경변수 누락을 의심했으나, 배포 로그에서 실제 원인을 확인함
+- Vercel 프로젝트에 설정된 Node.js 20의 지원이 종료된 상태였음
+
+```
+Found invalid or discontinued Node.js Version: "20.x". Please set Node.js Version to 26.x
+```
+
+#### 해결
+
+- `package.json`의 `engines`에 Node.js 버전을 명시하고, GitHub Actions도 같은 버전으로 통일
+
+```json
+"engines": { "node": "26.x" }
+```
+
+</div>
+</details>
+
+<details>
+<summary><b>3. 비밀번호 확인 칸의 검사 시점</b></summary>
+<div markdown="1">
+
+#### 문제
+
+- 비밀번호 확인 기능에서 두 가지 경우를 따로 처리해야 했음
+  - 이메일 등 다른 칸이 틀리면 비밀번호 불일치 메시지가 함께 나오지 않음
+  - 불일치 메시지가 나온 뒤 비밀번호 칸을 고쳐 값을 맞춰도 메시지가 남음
+
+#### 원인
+
+- zod의 `refine`은 기본적으로 다른 칸의 검사를 모두 통과해야 실행됨
+- react-hook-form은 제출 후 값이 바뀌면 바뀐 칸의 에러만 갱신하므로, 비밀번호를 고쳐도 비밀번호 확인 칸의 에러는 그대로임
+
+#### 해결
+
+- `refine`의 `when` 옵션으로, 비밀번호 두 칸만 올바르면 비교하도록 변경
+- 비밀번호 칸에 `deps: ["passwordConfirm"]`을 지정해 확인 칸도 함께 다시 검사
+
 </div>
 </details>
 
