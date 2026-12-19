@@ -24,12 +24,29 @@ export const loginSchema = z.object({
   password: z.string().min(1, "비밀번호를 입력해 주세요."),
 });
 
-export const signupSchema = z.object({
+const signupFields = z.object({
   email,
   username: usernameSchema,
   // Supabase 기본 최소 길이(6자)와 맞춘다.
   password: z.string().min(6, "비밀번호는 6글자 이상이어야 합니다."),
+  passwordConfirm: z.string().min(1, "비밀번호를 한 번 더 입력해 주세요."),
 });
+
+const passwordFields = signupFields.pick({
+  password: true,
+  passwordConfirm: true,
+});
+
+export const signupSchema = signupFields.refine(
+  ({ password, passwordConfirm }) => password === passwordConfirm,
+  {
+    path: ["passwordConfirm"], // 에러를 비밀번호 확인 칸 아래에 보여준다
+    message: "비밀번호가 일치하지 않습니다.",
+    // refine은 원래 모든 칸이 올바를 때만 실행된다.
+    // 이메일 등이 틀렸어도 비밀번호 두 칸만 채워졌으면 비교하게 한다.
+    when: ({ value }) => passwordFields.safeParse(value).success,
+  }
+);
 
 export const postSchema = z.object({
   post: z

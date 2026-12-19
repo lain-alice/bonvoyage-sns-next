@@ -14,7 +14,12 @@ export default function SignUp() {
   const [notice, setNotice] = useState("");
   const form = useForm<SignupValues>({
     resolver: zodResolver(signupSchema),
-    defaultValues: { email: "", username: "", password: "" },
+    defaultValues: {
+      email: "",
+      username: "",
+      password: "",
+      passwordConfirm: "",
+    },
   });
 
   const signUp = async ({ email, username, password }: SignupValues) => {
@@ -62,6 +67,13 @@ export default function SignUp() {
         {
           name: "password",
           label: "비밀번호",
+          type: "password",
+          autoComplete: "new-password",
+          deps: ["passwordConfirm"],
+        },
+        {
+          name: "passwordConfirm",
+          label: "비밀번호 확인",
           type: "password",
           autoComplete: "new-password",
         },
