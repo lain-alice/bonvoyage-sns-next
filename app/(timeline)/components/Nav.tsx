@@ -23,7 +23,7 @@ export default function Nav() {
     <nav className="fixed bottom-0 z-10 w-full border-t bg-background md:top-0 md:w-52 md:border-r md:border-t-0">
       <Link
         href="/main"
-        className="hidden px-5 pb-6 pt-7 font-brand text-2xl font-bold tracking-tighter text-primary md:block"
+        className="hidden px-5 pb-6 pt-7 font-brand text-2xl font-bold tracking-tight text-primary md:block"
       >
         Bon Voyage!
       </Link>

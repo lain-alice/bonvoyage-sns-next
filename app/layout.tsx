@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Lexend } from "next/font/google";
+import { Outfit } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "./components/AuthProvider";
 
-const lexend = Lexend({ subsets: ["latin"], variable: "--font-lexend" });
+const outfit = Outfit({ subsets: ["latin"], variable: "--font-brand" });
 
 const pretendard = localFont({
   src: [
@@ -61,7 +61,7 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <body
-        className={`${pretendard.variable} ${lexend.variable} font-sans`}
+        className={`${pretendard.variable} ${outfit.variable} font-sans`}
       >
         <AuthProvider>{children}</AuthProvider>
       </body>

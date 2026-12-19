@@ -6,7 +6,7 @@ export default function Home() {
     <main className="sky relative flex min-h-screen flex-col overflow-hidden px-7 md:px-20">
       <SkyLines />
       <div className="relative my-auto max-w-2xl py-16 text-white">
-        <h1 className="font-brand text-6xl font-bold leading-none tracking-tighter md:text-8xl">
+        <h1 className="font-brand text-6xl font-bold leading-none tracking-tight md:text-8xl">
           Bon Voyage!
         </h1>
         <hr className="mb-5 mt-7 border-t-2 border-white" />
