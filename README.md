@@ -10,7 +10,7 @@
 
 여행 후기 공유 SNS **Bon Voyage!**입니다. Next.js를 이용해 개발하였으며, 여행 사진과 후기 글을 업로드하여 실시간으로 공유합니다.
 
-<https://www.bonvoyagewith.site/>
+<https://bonvoyage-sns-next.vercel.app/>
 
 `npm`
 
