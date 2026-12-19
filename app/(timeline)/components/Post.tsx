@@ -27,8 +27,15 @@ export default function Post({
     if (!isMine || !confirm("정말 포스팅을 삭제하시겠습니까?")) return;
 
     try {
-      await deletePost({ id, userId: user_id, hasPhoto: !!photo });
+      const { photoRemoved } = await deletePost({
+        id,
+        userId: user_id,
+        hasPhoto: !!photo,
+      });
       // 목록에서 사라지는 건 usePosts의 실시간 구독이 처리한다.
+      if (!photoRemoved) {
+        alert("게시글은 삭제했지만 사진 파일을 지우지 못했습니다.");
+      }
     } catch (e) {
       console.error(e);
       alert("게시글 삭제에 실패했습니다.");

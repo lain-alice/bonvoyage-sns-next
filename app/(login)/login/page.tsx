@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { supabase } from "@/lib/supabase";
@@ -9,7 +8,6 @@ import { loginSchema, LoginValues } from "@/lib/schemas";
 import AuthForm from "../components/AuthForm";
 
 export default function LogIn() {
-  const router = useRouter();
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
@@ -24,10 +22,8 @@ export default function LogIn() {
       form.setError("root", {
         message: getAuthErrorMessage(error, "로그인에 실패했습니다."),
       });
-      return;
     }
-
-    router.push("/main");
+    // 로그인에 성공하면 GuestGuard가 /main으로 보낸다.
   };
 
   return (

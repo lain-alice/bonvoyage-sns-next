@@ -10,7 +10,7 @@
 -- =========================================================
 create table if not exists public.profiles (
   id          uuid primary key references auth.users (id) on delete cascade,
-  username    text not null check (char_length(username) between 1 and 20),
+  username    text not null,  -- 형식과 중복 규칙은 아래 1-1에서 추가
   avatar_url  text,
   updated_at  timestamptz not null default now()
 );
@@ -43,7 +43,8 @@ begin
   insert into public.profiles (id, username, avatar_url)
   values (
     new.id,
-    left(coalesce(nullif(trim(new.raw_user_meta_data ->> 'username'), ''), '이름 없는 여행자'), 20),
+    -- 닉네임 없이 가입하면 겹치지 않는 기본 닉네임을 만든다. (예: 여행자_1a2b3c4d5e6f)
+    coalesce(nullif(trim(new.raw_user_meta_data ->> 'username'), ''), '여행자_' || left(replace(new.id::text, '-', ''), 12)),
     new.raw_user_meta_data ->> 'avatar_url'
   );
   return new;
@@ -59,10 +60,53 @@ create trigger on_auth_user_created
 insert into public.profiles (id, username, avatar_url)
 select
   id,
-  left(coalesce(nullif(trim(raw_user_meta_data ->> 'username'), ''), '이름 없는 여행자'), 20),
+  coalesce(nullif(trim(raw_user_meta_data ->> 'username'), ''), '여행자_' || left(replace(id::text, '-', ''), 12)),
   raw_user_meta_data ->> 'avatar_url'
 from auth.users
 on conflict (id) do nothing;
+
+-- ---------------------------------------------------------
+-- 1-1. 닉네임 규칙: 2~20자, 한글/영문/숫자/밑줄, 중복 금지
+--      (lib/schemas.ts의 usernameSchema와 같게 유지)
+--      규칙에 맞지 않는 닉네임이 이미 있으면 여기서 에러가 나고 멈춘다.
+--      아래 쿼리로 찾아서 고친 뒤 다시 실행하면 된다.
+--
+--      select id, username from public.profiles
+--      where username !~ '^[가-힣A-Za-z0-9_]{2,20}$'
+--         or lower(username) in (
+--           select lower(username) from public.profiles
+--           group by lower(username) having count(*) > 1
+--         );
+-- ---------------------------------------------------------
+
+-- 예전 기본 닉네임은 공백이 있고 서로 겹치므로 새 기본 닉네임으로 바꾼다.
+update public.profiles
+set username = '여행자_' || left(replace(id::text, '-', ''), 12)
+where username = '이름 없는 여행자';
+
+alter table public.profiles drop constraint if exists profiles_username_check;
+alter table public.profiles add constraint profiles_username_check
+  check (username ~ '^[가-힣A-Za-z0-9_]{2,20}$');
+
+-- lower()로 비교해서 Alice와 alice도 같은 닉네임으로 본다.
+create unique index if not exists profiles_username_lower_key
+  on public.profiles (lower(username));
+
+-- 가입 화면에서 닉네임을 쓸 수 있는지 확인하는 함수.
+-- 로그인 전에는 profiles를 읽을 수 없으므로, security definer로 가능 여부(true/false)만 알려준다.
+create or replace function public.is_username_available(name text)
+returns boolean
+language sql
+stable
+security definer set search_path = ''
+as $$
+  select not exists (
+    select 1 from public.profiles where lower(username) = lower(trim(name))
+  );
+$$;
+
+revoke execute on function public.is_username_available(text) from public;
+grant execute on function public.is_username_available(text) to anon, authenticated;
 
 -- =========================================================
 -- 2. posts 테이블

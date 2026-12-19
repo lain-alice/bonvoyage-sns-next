@@ -14,7 +14,7 @@ export function getAuthErrorMessage(error: unknown, fallback: string) {
       case "email_exists":
         return "이미 사용중인 이메일입니다.";
       case "weak_password":
-        return "비밀번호는 6글자 이상이어야 합니다.";
+        return "비밀번호는 8자 이상이어야 합니다.";
       case "email_address_invalid":
       case "validation_failed":
         return "이메일 형식이 잘못되었습니다.";

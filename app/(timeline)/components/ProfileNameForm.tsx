@@ -2,7 +2,7 @@
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { USERNAME_MAX_LENGTH } from "@/lib/profile";
+import { isDuplicateError, USERNAME_MAX_LENGTH } from "@/lib/profile";
 import { profileNameSchema, ProfileNameValues } from "@/lib/schemas";
 import {
   Form,
@@ -36,6 +36,10 @@ export default function ProfileNameForm({
     try {
       await onSave(username);
     } catch (e) {
+      if (isDuplicateError(e)) {
+        form.setError("username", { message: "이미 사용 중인 닉네임입니다." });
+        return;
+      }
       console.error(e);
       form.setError("username", { message: "닉네임 변경에 실패했습니다." });
     }

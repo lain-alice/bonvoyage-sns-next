@@ -91,6 +91,8 @@ export async function updatePost({
   if (error) throw error;
 }
 
+// 글을 지우고, 사진까지 지웠는지 돌려준다.
+// 글이 지워진 뒤 사진만 실패한 경우는 "삭제 실패"가 아니므로 에러를 던지지 않는다.
 export async function deletePost({
   id,
   userId,
@@ -99,9 +101,17 @@ export async function deletePost({
   id: string;
   userId: string;
   hasPhoto: boolean;
-}) {
+}): Promise<{ photoRemoved: boolean }> {
   const { error } = await supabase.from("posts").delete().eq("id", id);
   if (error) throw error;
 
-  if (hasPhoto) await removeImage("posts", photoPath(userId, id));
+  if (hasPhoto) {
+    try {
+      await removeImage("posts", photoPath(userId, id));
+    } catch (e) {
+      console.error(e);
+      return { photoRemoved: false };
+    }
+  }
+  return { photoRemoved: true };
 }

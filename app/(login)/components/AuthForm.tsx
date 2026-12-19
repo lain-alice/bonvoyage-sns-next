@@ -11,6 +11,8 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import type { FieldRule } from "@/lib/schemas";
+import FieldRules from "./FieldRules";
 import PasswordInput from "./PasswordInput";
 
 interface Field<T extends FieldValues> {
@@ -21,6 +23,8 @@ interface Field<T extends FieldValues> {
   autoComplete: string;
   // 이 칸이 바뀌면 함께 다시 검사할 칸 (예: 비밀번호 → 비밀번호 확인)
   deps?: Path<T>[];
+  // 입력하는 동안 충족 여부를 보여줄 조건
+  rules?: FieldRule[];
 }
 
 interface AuthFormProps<T extends FieldValues> {
@@ -77,6 +81,9 @@ export default function AuthForm<T extends FieldValues>({
                       />
                     )}
                   </FormControl>
+                  {field.rules && (
+                    <FieldRules rules={field.rules} value={input.value} />
+                  )}
                   <FormMessage />
                 </FormItem>
               )}
