@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 // import { Inter, Noto_Sans_KR } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
+import { AuthProvider } from "./components/AuthProvider";
 
 // const inter = Inter({ subsets: ["latin"] });
 
@@ -63,8 +64,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={pretendard.className}>{children}</body>
+    <html lang="ko">
+      <body className={pretendard.className}>
+        <AuthProvider>{children}</AuthProvider>
+      </body>
     </html>
   );
 }

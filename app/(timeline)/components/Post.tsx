@@ -2,56 +2,73 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { deleteDoc, doc } from "firebase/firestore";
-import { ref, deleteObject } from "firebase/storage";
-import { auth, storage, db } from "../../firebase";
 import { Button } from "@/components/ui/button";
 import { Trash, Pencil, X } from "lucide-react";
-import { IPost } from "./Timeline";
+import { deletePost, IPost } from "@/lib/posts";
+import { DEFAULT_USERNAME } from "@/lib/profile";
+import { formatFullDateTime, formatRelativeTime } from "@/lib/time";
+import { useAuth } from "../../components/AuthProvider";
+import Avatar from "../../components/Avatar";
 import EditPostForm from "./EditPostForm";
-// import now from "./time";
 
-export default function Post({ username, photo, post, userId, id }: IPost) {
-  const user = auth.currentUser;
+export default function Post({
+  id,
+  user_id,
+  post,
+  photo,
+  created_at,
+  profiles,
+}: IPost) {
+  const { user } = useAuth();
+  const isMine = user?.id === user_id;
   const [isEditing, setIsEditing] = useState(false);
 
   const onDelete = async () => {
-    const ok = confirm("정말 포스팅을 삭제하시겠습니까?");
+    if (!isMine || !confirm("정말 포스팅을 삭제하시겠습니까?")) return;
 
-    if (!ok || user?.uid !== userId) return; // 로그인, 작성자 id 다르면 바로 종료
     try {
-      await deleteDoc(doc(db, "posts", id));
-      if (photo) {
-        // 트윗에 사진이 있다면
-        const photoRef = ref(storage, `posts/${user.uid}/${id}`); // 경로로 사진 파일 참조
-        console.log(photoRef);
-        await deleteObject(photoRef); // 참조된 사진 삭제
-      }
+      await deletePost({ id, userId: user_id, hasPhoto: !!photo });
+      // 목록에서 사라지는 건 usePosts의 실시간 구독이 처리한다.
     } catch (e) {
-      console.log(e);
-    } finally {
-      //
+      console.error(e);
+      alert("게시글 삭제에 실패했습니다.");
     }
   };
   const onEdit = () => setIsEditing((prev) => !prev);
 
   return (
-    <article className="flex gap-2 w-full min-h-28 bg-white rounded mb-3 p-3">
-      <div className="max-w-24 flex flex-col">
-        {/* <p className="w-16 md:w-24 bg-gray-200">프사</p> */}
-      </div>
-      <div className="w-full">
-        <div className="flex justify-between">
-          <div className="flex justify-center align-middle">
-            <h3 className="text-lg font-semibold">{username}</h3>
-            {/* <span className="text-sm text-gray-500">작성시간</span> */}
+    <article className="flex gap-3 w-full min-h-28 bg-white rounded mb-3 p-3">
+      <Avatar src={profiles?.avatar_url} size={40} />
+      <div className="w-full min-w-0">
+        <div className="flex justify-between items-start">
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <h3 className="text-lg font-semibold">
+              {profiles?.username ?? DEFAULT_USERNAME}
+            </h3>
+            <time
+              dateTime={created_at}
+              title={formatFullDateTime(created_at)}
+              className="text-sm text-gray-500"
+            >
+              {formatRelativeTime(created_at)}
+            </time>
           </div>
-          {user?.uid === userId ? (
-            <div>
-              <Button variant="ghost" size="smicon" onClick={onDelete}>
+          {isMine ? (
+            <div className="flex shrink-0">
+              <Button
+                variant="ghost"
+                size="smicon"
+                onClick={onDelete}
+                aria-label="게시글 삭제"
+              >
                 <Trash className="w-5 h-5 text-red-600" />
               </Button>
-              <Button variant="ghost" size="smicon" onClick={onEdit}>
+              <Button
+                variant="ghost"
+                size="smicon"
+                onClick={onEdit}
+                aria-label={isEditing ? "수정 취소" : "게시글 수정"}
+              >
                 {isEditing ? (
                   <X className="w-5 h-5" />
                 ) : (
@@ -61,27 +78,26 @@ export default function Post({ username, photo, post, userId, id }: IPost) {
             </div>
           ) : null}
         </div>
-        <div className="flex flex-col w-full">
+        <div className="flex flex-col w-full gap-2">
           {isEditing ? (
             <EditPostForm
-              post={post}
-              photo={photo}
               id={id}
+              userId={user_id}
+              post={post}
               setIsEditing={setIsEditing}
             />
           ) : (
-            <p className="text-wrap overflow-wrap-break-word">{post}</p>
-            // 왜 글자가 칸 빠져나가지??
+            // 줄바꿈은 그대로 보여주고, 띄어쓰기 없는 긴 글자는 칸 안에서 강제로 줄바꿈
+            <p className="whitespace-pre-wrap break-words">{post}</p>
           )}
           {photo ? (
             <Image
               src={photo}
-              alt="post image"
+              alt="게시글 이미지"
               width="0"
               height="0"
-              sizes="100vw"
+              sizes="(min-width: 768px) 600px, 100vw"
               className="w-full h-auto rounded-lg"
-              priority
             />
           ) : null}
         </div>

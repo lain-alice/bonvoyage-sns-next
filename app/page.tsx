@@ -1,4 +1,3 @@
-import Image from "next/image";
 import HomeButton from "./components/HomeButton";
 
 export default function Home() {
