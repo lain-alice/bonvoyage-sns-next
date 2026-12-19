@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import PasswordInput from "./PasswordInput";
 
 interface Field<T extends FieldValues> {
   name: Path<T>;
@@ -18,6 +19,8 @@ interface Field<T extends FieldValues> {
   type: "email" | "password" | "text";
   // 브라우저 자동완성/비밀번호 관리자가 알맞은 값을 채우도록 알려준다.
   autoComplete: string;
+  // 이 칸이 바뀌면 함께 다시 검사할 칸 (예: 비밀번호 → 비밀번호 확인)
+  deps?: Path<T>[];
 }
 
 interface AuthFormProps<T extends FieldValues> {
@@ -56,15 +59,23 @@ export default function AuthForm<T extends FieldValues>({
               key={field.name}
               control={form.control}
               name={field.name}
+              rules={{ deps: field.deps }}
               render={({ field: input }) => (
                 <FormItem>
                   <FormLabel>{field.label}</FormLabel>
                   <FormControl>
-                    <Input
-                      type={field.type}
-                      autoComplete={field.autoComplete}
-                      {...input}
-                    />
+                    {field.type === "password" ? (
+                      <PasswordInput
+                        autoComplete={field.autoComplete}
+                        {...input}
+                      />
+                    ) : (
+                      <Input
+                        type={field.type}
+                        autoComplete={field.autoComplete}
+                        {...input}
+                      />
+                    )}
                   </FormControl>
                   <FormMessage />
                 </FormItem>
