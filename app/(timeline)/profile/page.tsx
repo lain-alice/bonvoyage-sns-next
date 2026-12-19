@@ -1,121 +1,64 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import Image from "next/image";
-import { onAuthStateChanged, updateProfile } from "firebase/auth";
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
-import {
-  getDocs,
-  collection,
-  query,
-  limit,
-  orderBy,
-  where,
-} from "firebase/firestore";
-import { auth, storage, db } from "@/app/firebase";
-import { IPost } from "../components/Timeline";
-import Post from "../components/Post";
-import { Input } from "@/components/ui/input";
+import { useState } from "react";
+import { DEFAULT_USERNAME, updateAvatar, updateUsername } from "@/lib/profile";
+import { MAX_IMAGE_SIZE } from "@/lib/storage";
+import { useAuth } from "@/app/components/AuthProvider";
+import Avatar from "@/app/components/Avatar";
+import PostList from "../components/PostList";
+import ProfileNameForm from "../components/ProfileNameForm";
 import { Button } from "@/components/ui/button";
-import { CircleUserRound, Pencil, X, Check } from "lucide-react";
+import { Pencil } from "lucide-react";
 
 export default function Profile() {
-  const user = auth.currentUser;
+  // AuthGuard 안에 있으므로 여기서는 항상 로그인된 상태
+  const { user, profile, refreshProfile } = useAuth();
 
-  const [name, setName] = useState(user?.displayName || "");
-  const [profilePic, setProfilePic] = useState(user?.photoURL);
-  const [posts, setPosts] = useState<IPost[]>([]);
   const [nameEditing, setNameEditing] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  if (!user) return null;
 
   const onProfilePicChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { files } = e.target;
+    const file = e.target.files?.[0];
+    e.target.value = ""; // 같은 파일을 다시 골라도 onChange가 호출되도록
+    if (!file || uploading) return;
 
-    if (!user) return;
-    if (files && files.length === 1) {
-      const file = files[0];
-      const locationRef = ref(storage, `profilepics/${user?.uid}`);
+    if (file.size > MAX_IMAGE_SIZE) {
+      alert("5MB 이하의 파일만 업로드 가능합니다.");
+      return;
+    }
 
-      const result = await uploadBytes(locationRef, file);
-      const profilePicUrl = await getDownloadURL(result.ref);
-
-      setProfilePic(profilePicUrl);
-      await updateProfile(user, { photoURL: profilePicUrl });
+    setUploading(true);
+    try {
+      await updateAvatar(user.id, file);
+      await refreshProfile();
+    } catch (err) {
+      console.error(err);
+      alert("프로필 사진 변경에 실패했습니다.");
+    } finally {
+      setUploading(false);
     }
   };
 
-  const ToggleNameEdit = () => setNameEditing(!nameEditing);
-
-  const handleNameChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    setName(e.target.value);
+  const saveName = async (username: string) => {
+    await updateUsername(user.id, username);
+    await refreshProfile();
+    setNameEditing(false);
   };
-
-  const editName = async () => {
-    if (!user) return;
-    await updateProfile(user, { displayName: name });
-    ToggleNameEdit();
-  };
-
-  useEffect(() => {
-    const fetchPosts = async () => {
-      if (!user) return;
-
-      const postQuery = query(
-        collection(db, "posts"),
-        where("userId", "==", user?.uid),
-        orderBy("createdAt", "desc"),
-        limit(25)
-      );
-
-      const snapshot = await getDocs(postQuery);
-      const posts = snapshot.docs.map((doc) => {
-        const { post, createdAt, userId, username, photo } = doc.data();
-        return {
-          post,
-          createdAt,
-          userId,
-          username,
-          photo,
-          id: doc.id,
-        };
-      });
-      setPosts(posts);
-    };
-
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        setName(user.displayName || "");
-        setProfilePic(user.photoURL);
-        fetchPosts(); // Call fetchPosts when user is authenticated
-      } else {
-        setName("");
-        setProfilePic(null);
-        setPosts([]); // Clear posts when user is not authenticated
-      }
-    });
-
-    return () => unsubscribe();
-  }, [user]);
 
   return (
     <main className="flex w-full md:w-3/4 2xl:w-1/3 min-h-screen flex-col items-center justify-start px-4 py-12 md:py-24">
       <div className="flex flex-col min-h-60 justify-center items-center gap-3">
-        <label htmlFor="profilePic">
-          {profilePic ? (
-            <Image
-              src={profilePic}
-              alt="profile picture"
-              width="0"
-              height="0"
-              sizes="100vw"
-              className="w-24 h-24 rounded-full cursor-pointer"
-            />
-          ) : (
-            <CircleUserRound
-              strokeWidth={1}
-              className="w-24 h-24 text-gray-400 cursor-pointer"
-            />
-          )}
+        <label
+          htmlFor="profilePic"
+          className={`cursor-pointer ${uploading ? "opacity-50" : ""}`}
+          title="프로필 사진 변경"
+        >
+          <Avatar src={profile?.avatar_url} size={96} />
+          <span className="sr-only">프로필 사진 변경</span>
         </label>
+        {/* label은 input 의미 알려주는 용도, onChange는 input에 줘야 함 */}
         <input
           onChange={onProfilePicChange}
           id="profilePic"
@@ -123,40 +66,29 @@ export default function Profile() {
           accept="image/*"
           className="hidden"
         />
-        {/* label은 input 의미 알려주는 용도, onChange는 input에 줘야 함 */}
-        <div className="flex">
-          {nameEditing ? (
-            <div className="flex gap-1">
-              <Input
-                value={name}
-                placeholder="Edit Name"
-                type="text"
-                onChange={handleNameChange}
-              />
-              <Button variant="outline" size="icon" onClick={editName}>
-                <Check className="w-4 h-4" />
-              </Button>
-              <Button variant="outline" size="icon" onClick={ToggleNameEdit}>
-                <X className="w-4 h-4 text-red-700" />
-              </Button>
-            </div>
-          ) : (
+        {nameEditing ? (
+          <ProfileNameForm
+            defaultValue={profile?.username ?? ""}
+            onSave={saveName}
+            onCancel={() => setNameEditing(false)}
+          />
+        ) : (
+          <div className="flex items-center">
             <span className="pl-3 text-xl text-sky-800 font-bold">
-              {user?.displayName ?? "이름 없는 여행자"}
+              {profile?.username ?? DEFAULT_USERNAME}
             </span>
-          )}
-          {!nameEditing && (
-            <Button variant="ghost" size="xsicon" onClick={ToggleNameEdit}>
+            <Button
+              variant="ghost"
+              size="xsicon"
+              onClick={() => setNameEditing(true)}
+              aria-label="닉네임 수정"
+            >
               <Pencil className="w-3 h-3 text-gray-500" />
             </Button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
-      <div className="flex flex-col gap-2 w-full overflow-y-scroll">
-        {posts.map((post) => (
-          <Post key={post.id} {...post} />
-        ))}
-      </div>
+      <PostList userId={user.id} emptyText="아직 작성한 게시글이 없어요." />
     </main>
   );
 }
