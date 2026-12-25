@@ -28,6 +28,9 @@ yarn-error.log*
 # local env files
 .env*.local
 
+# 로컬 Supabase 데이터 (npm run dev:local)
+/.supabase-local
+
 # vercel
 .vercel
 

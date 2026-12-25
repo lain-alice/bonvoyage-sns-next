@@ -44,6 +44,19 @@ yarn install
 yarn run dev
 ```
 
+#### Supabase 없이 로컬에서 실행
+
+Supabase 프로젝트가 없거나 일시정지 상태여도 개발할 수 있습니다. 1, 2번 과정 없이 아래 명령어만 실행하면 됩니다.
+
+```Shell
+npm install
+npm run dev:local
+```
+
+- [`supabase/local`](supabase/local)의 Node.js 서버가 Supabase를 대신합니다. DB는 [PGlite](https://pglite.dev)(Node.js 안에서 실행되는 Postgres)이며, 켤 때마다 `supabase/schema.sql`을 적용합니다.
+- 데이터와 사진은 `.supabase-local` 폴더에 저장됩니다. 처음 상태로 되돌리려면 서버를 끄고 이 폴더를 지웁니다.
+- 개발용이며 앱에서 쓰는 기능만 지원합니다. 배포와 최종 확인은 실제 Supabase로 합니다.
+
 </br>
 
 ### 1.1 제작 기간 & 참여 인원
