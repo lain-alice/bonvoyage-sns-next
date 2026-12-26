@@ -28,15 +28,25 @@ export function formatRelativeTime(iso: string, now: number = Date.now()) {
   return fullDate.format(date);
 }
 
-// 글 옆에 크게 보여줄 날짜. { monthDay: "12.20", year: "2026" }
+// 글 옆에 보여줄 날짜.
+// { monthDay: "12.03", year: "2026", day: "3", yearMonth: "2026.12" }
 export function formatDateParts(iso: string) {
   const date = new Date(iso);
   const pad = (value: number) => String(value).padStart(2, "0");
+  const year = String(date.getFullYear());
+  const month = pad(date.getMonth() + 1);
 
   return {
-    monthDay: `${pad(date.getMonth() + 1)}.${pad(date.getDate())}`,
-    year: String(date.getFullYear()),
+    monthDay: `${month}.${pad(date.getDate())}`,
+    year,
+    day: String(date.getDate()),
+    yearMonth: `${year}.${month}`,
   };
+}
+
+// 두 글이 같은 날 쓰였는지 (날짜를 한 번만 보여줄 때 쓴다)
+export function isSameDay(a: string, b: string) {
+  return new Date(a).toDateString() === new Date(b).toDateString();
 }
 
 // 마우스를 올렸을 때 보여줄 정확한 시각

@@ -50,14 +50,13 @@ export default function AuthForm<T extends FieldValues>({
   const { isSubmitting, errors } = form.formState;
 
   return (
-    <main className="mx-auto w-full max-w-md px-6 py-8 md:self-center md:px-8">
-      <h1 className="mb-6 border-b-2 border-primary pb-3 text-3xl font-extrabold">
-        {title}
-      </h1>
+    <main className="mx-auto w-full max-w-md px-6 py-10 md:self-center md:px-8">
+      <h1 className="text-3xl font-extrabold tracking-tight">{title}</h1>
+      <hr className="step-rule mb-8 mt-4 text-primary" />
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
-          className="space-y-5"
+          className="space-y-6"
           noValidate // 브라우저 기본 검사 말고 zod 메시지를 보여준다
         >
           {fields.map((field) => (

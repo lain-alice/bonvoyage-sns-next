@@ -34,6 +34,9 @@
     --ring: 207 100% 40%;
 
     --radius: 0.375rem;
+
+    /* 빠르게 출발해 부드럽게 멈추는 움직임. 등장 효과에 함께 쓴다. */
+    --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .dark {
@@ -80,27 +83,168 @@
 }
 
 @layer components {
-  /* 하늘 배경: 구름 이미지(투명) 아래에 그라데이션을 깐다. 휴대폰에서는 세로로 긴 구름을 쓴다. */
-  .sky {
-    background:
-      url("/clouds-tall.webp") center / cover no-repeat,
-      linear-gradient(#0054b4, #007fe6 48%, #00bdea);
+  /* 하늘 배경: 그라데이션은 그대로 두고, 구름만 ::before에 따로 얹어 천천히 흘러가게 한다.
+     구름이 움직여도 가장자리가 비지 않도록 좌우를 4%씩 넓혀 둔다. */
+  .sky,
+  .sky-band {
+    @apply relative isolate overflow-hidden;
+    background: linear-gradient(#0054b4, #007fe6 48%, #00bdea);
+  }
+  .sky::before,
+  .sky-band::before {
+    content: "";
+    position: absolute;
+    inset: 0 -4%;
+    z-index: -1;
+    background: url("/clouds-wide.webp") center / cover no-repeat;
+    animation: drift 45s ease-in-out infinite alternate;
+  }
+  /* 휴대폰에서는 세로로 긴 구름을 쓴다. */
+  .sky::before {
+    background-image: url("/clouds-tall.webp");
+    animation:
+      drift 45s ease-in-out infinite alternate,
+      sky-open 2.4s var(--ease-settle);
   }
   /* 화면 위쪽의 낮은 띠. 왼쪽 제목이 구름에 가리지 않게 구름을 오른쪽에 맞춘다. */
-  .sky-band {
-    background:
-      url("/clouds-wide.webp") 66% 8% / 170% auto no-repeat,
-      linear-gradient(#0054b4, #007fe6 48%, #00bdea);
+  .sky-band::before {
+    background-position: 66% 8%;
+    background-size: 170% auto;
   }
 
   @media (min-width: 768px) {
-    .sky {
-      background-image: url("/clouds-wide.webp"),
-        linear-gradient(#0054b4, #007fe6 48%, #00bdea);
+    .sky::before {
+      background-image: url("/clouds-wide.webp");
     }
-    .sky-band {
-      background-position: center 12%, center;
-      background-size: cover, auto;
+    .sky-band::before {
+      background-position: center 12%;
+      background-size: cover;
     }
+  }
+
+  /* 첫 화면 제목: 단어가 보이지 않는 선 아래에서 올라온다.
+     overflow: hidden은 글자 기준선을 바꾸므로 clip-path로 자른다. */
+  .title-mask {
+    display: inline-block;
+    clip-path: inset(-0.1em -0.1em -0.25em);
+  }
+  .title-mask > span {
+    display: inline-block;
+    transform-origin: left bottom;
+    animation: title-rise 1.1s var(--ease-settle) var(--delay, 0s) backwards;
+  }
+
+  /* 강조 구분선: 얇은 선의 왼쪽 끝이 계단처럼 두꺼워진다. 색은 글자색(text-*)을 따른다.
+     로그인, 회원가입, 프로필에서 한 화면에 한 번 제목 아래에만 쓴다. */
+  .step-rule {
+    height: 6px;
+    border: 0;
+    background: currentColor;
+    clip-path: polygon(
+      0 0,
+      4.5rem 0,
+      calc(4.5rem + 5px) 5px,
+      100% 5px,
+      100% 100%,
+      0 100%
+    );
+  }
+
+  /* 선이 한쪽 끝에서부터 그어진다. (SVG path에는 pathLength={1}을 준다) */
+  .draw-rule {
+    transform-origin: left;
+    animation: draw-rule 1s var(--ease-settle) var(--delay, 0s) backwards;
+  }
+  .draw-path {
+    stroke-dasharray: 1;
+    animation: draw-path 1.2s var(--ease-settle) var(--delay, 0s) backwards;
+  }
+  .rise {
+    animation: rise 0.7s var(--ease-settle) var(--delay, 0s) backwards;
+  }
+
+  .chevron {
+    opacity: 0.4;
+    animation: chevron-up 8s linear var(--delay, 0s) infinite backwards;
+  }
+
+  .plane-arrive {
+    animation: plane-arrive 1.6s var(--ease-settle) backwards;
+  }
+  .plane-float {
+    animation: plane-float 5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-3%);
+  }
+  to {
+    transform: translateX(3%);
+  }
+}
+/* drift가 transform을 쓰고 있어서 확대는 scale 속성으로 따로 준다. */
+@keyframes sky-open {
+  from {
+    scale: 1.15;
+  }
+}
+@keyframes title-rise {
+  from {
+    transform: translateY(125%) rotate(5deg);
+  }
+}
+@keyframes draw-rule {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes draw-path {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes chevron-up {
+  from {
+    opacity: 0;
+    transform: translateY(50px);
+  }
+  40% {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-70px);
+  }
+}
+@keyframes plane-arrive {
+  from {
+    opacity: 0;
+    transform: translate(-220%, 130%) rotate(-14deg);
+  }
+}
+@keyframes plane-float {
+  from {
+    transform: translateY(-4%) rotate(-1.5deg);
+  }
+  to {
+    transform: translateY(5%) rotate(2deg);
+  }
+}
+
+/* 기기에서 "동작 줄이기"를 켠 사람에게는 움직임 없이 완성된 화면을 바로 보여준다. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

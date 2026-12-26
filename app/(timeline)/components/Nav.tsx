@@ -13,7 +13,7 @@ const links = [
 ];
 
 const itemClass =
-  "flex h-14 w-full items-center justify-center gap-3 font-semibold text-muted-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:h-12 md:justify-start md:px-5";
+  "flex h-14 w-full items-center justify-center gap-3 font-semibold text-muted-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:h-12 md:justify-start md:px-6";
 
 // 휴대폰에서는 아래쪽에 아이콘만, PC에서는 왼쪽에 아이콘과 글자를 보여준다.
 export default function Nav() {
@@ -23,7 +23,7 @@ export default function Nav() {
     <nav className="fixed bottom-0 z-10 w-full border-t bg-background md:top-0 md:w-52 md:border-r md:border-t-0">
       <Link
         href="/main"
-        className="hidden px-5 pb-6 pt-7 font-brand text-2xl font-bold tracking-tight text-primary md:block"
+        className="hidden px-6 py-8 leading-none font-brand text-2xl font-bold tracking-tight text-primary md:block"
       >
         Bon Voyage!
       </Link>

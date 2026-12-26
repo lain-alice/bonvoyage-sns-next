@@ -44,5 +44,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ### 디자인
 
-- 쨍한 하늘색과 흰색, 구분선 중심의 하늘 컨셉. 색은 `app/globals.css`의 CSS 변수, 하늘 배경은 `.sky`와 `.sky-band`를 쓴다.
+- beatmania IIDX 12 HAPPY SKY에서 따온 하늘 컨셉. 쨍한 하늘색과 흰색, 구분선이 중심이다. 색은 `app/globals.css`의 CSS 변수, 하늘 배경은 `.sky`와 `.sky-band`를 쓴다.
 - 본문은 Pretendard, 로고와 날짜는 Outfit(`font-brand`)을 쓴다.
+- 화면별 모양: 첫 화면과 타임라인은 처음 시안(얇은 사선과 원 `SkyLines`, 작은 `12.20` 날짜, 굵기가 같은 선)을, 로그인, 회원가입, 프로필은 새 시안(두께가 바뀌는 원호 `SkyArcs`, 강조선 `.step-rule`)을 쓴다. 프로필은 날짜를 크게 쓰고 같은 날 글을 묶는다(`groupByDay`).
+- 제목 글자에는 가로선 같은 효과를 넣지 않고, 원본 로고나 이미지도 그대로 쓰지 않는다.
+- 움직임: 등장 효과는 첫 화면과 로그인에 모으고, 나머지는 구름이 흐르는 정도로 차분하게 둔다. 공통 속도 곡선은 `--ease-settle`이고, "동작 줄이기" 설정에서는 모두 꺼진다.

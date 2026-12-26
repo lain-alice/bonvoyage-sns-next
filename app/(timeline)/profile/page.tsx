@@ -5,6 +5,7 @@ import { DEFAULT_USERNAME, updateAvatar, updateUsername } from "@/lib/profile";
 import { MAX_IMAGE_SIZE } from "@/lib/storage";
 import { useAuth } from "@/app/components/AuthProvider";
 import Avatar from "@/app/components/Avatar";
+import SkyArcs from "@/app/components/SkyArcs";
 import PostList from "../components/PostList";
 import ProfileNameForm from "../components/ProfileNameForm";
 import { Button } from "@/components/ui/button";
@@ -49,9 +50,11 @@ export default function Profile() {
 
   return (
     <main>
-      <div className="sky-band h-28 md:h-40" />
-      <div className="max-w-4xl px-4 md:px-12">
-        <div className="-mt-12 flex items-end gap-4 border-b-2 border-primary pb-5">
+      <div className="sky-band h-32 md:h-48">
+        <SkyArcs />
+      </div>
+      <div className="max-w-5xl px-5 pb-12 md:px-12">
+        <div className="relative -mt-12 flex items-end gap-5">
           <label
             htmlFor="profilePic"
             className={`shrink-0 cursor-pointer rounded-full border-4 border-background bg-background ${
@@ -78,7 +81,7 @@ export default function Profile() {
             />
           ) : (
             <div className="flex min-w-0 items-center gap-1 pb-1">
-              <h1 className="break-all text-xl font-extrabold md:text-2xl">
+              <h1 className="break-all text-2xl font-extrabold tracking-tight md:text-3xl">
                 {profile?.username ?? DEFAULT_USERNAME}
               </h1>
               <Button
@@ -92,7 +95,12 @@ export default function Profile() {
             </div>
           )}
         </div>
-        <PostList userId={user.id} emptyText="아직 작성한 게시글이 없어요." />
+        <hr className="step-rule mt-6 text-primary" />
+        <PostList
+          userId={user.id}
+          emptyText="아직 작성한 게시글이 없어요."
+          groupByDay
+        />
       </div>
     </main>
   );
